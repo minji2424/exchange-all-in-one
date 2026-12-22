@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; font-src 'self' https://cdn.jsdelivr.net data:; img-src 'self' data: blob: https:; connect-src 'self' https://open.er-api.com https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self';" />
+  <title>교환학생 올인원 | Northwest Univ. 2027 Spring</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Leaflet CSS & JS for Interactive Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Pretendard', 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #travel-map { height: 380px; width: 100%; border-radius: 1rem; z-index: 1; }
+    .card-shadow { box-shadow: 0 2px 12px -2px rgba(15, 23, 42, 0.05), 0 1px 4px -1px rgba(15, 23, 42, 0.03); }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-backdrop { background-color: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+  <!-- Desktop Sidebar -->
+  <aside class="hidden md:flex md:flex-col md:w-64 bg-white border-r border-slate-200 min-h-screen sticky top-0 h-screen justify-between p-5 shrink-0">
+    <div>
+      <!-- Brand -->
+      <div class="flex items-center gap-3 mb-8 px-1">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="plane-takeoff" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 leading-tight text-sm">교환학생 올인원</h1>
+          <p class="text-[11px] text-slate-500 font-medium">Northwest Univ. · WA</p>
+        </div>
+      </div>
+
+      <!-- Profile Badge -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 mb-6">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-bold text-slate-800">박민지 (Minji)</span>
+          <span id="sidebar-dday" class="text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">2027 Spring</span>
+        </div>
+        <p class="text-[11px] text-slate-500">2027.01.08 ~ 05.08 (4개월)</p>
+        <p class="text-[10px] text-indigo-600 font-medium mt-1 flex items-center gap-1">
+          <i data-lucide="ticket" class="w-3 h-3"></i> KE41 ICN → SEA
+        </p>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="space-y-1.5" id="desktop-nav">
+        <button onclick="switchTab('budget')" data-tab="budget" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="wallet" class="w-4 h-4"></i> 예산관리
+        </button>
+        <button onclick="switchTab('travel')" data-tab="travel" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="map-pin" class="w-4 h-4"></i> 여행관리 & 지도
+        </button>
+        <button onclick="switchTab('translator')" data-tab="translator" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="languages" class="w-4 h-4"></i> 영어 번역기
+        </button>
+        <button onclick="switchTab('todo')" data-tab="todo" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="check-square" class="w-4 h-4"></i> 할 일 관리
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Info / Rate -->
+    <div class="pt-4 border-t border-slate-100 space-y-2.5">
+      <div class="flex items-center justify-between text-xs text-slate-500">
+        <span>현재 적용 환율</span>
+        <span class="font-bold text-slate-800" id="sidebar-rate-display">₩1,380</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="openSecurityModal()" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 rounded-xl text-[11px] font-bold transition">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> 보안 설정
+        </button>
+        <button onclick="lockAppNow()" id="sidebar-lock-btn" class="hidden flex items-center justify-center gap-1 px-2.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-[11px] font-bold transition" title="즉시 잠금">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i> 잠금
+        </button>
+      </div>
+      <p class="text-[10px] text-slate-400">모든 데이터는 브라우저에 자동 저장됩니다.</p>
+    </div>
+  </aside>
+
+  <!-- Mobile Top Header -->
+  <header class="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
+        <i data-lucide="plane-takeoff" class="w-4 h-4"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm text-slate-900 leading-none">교환학생 올인원</h1>
+        <p class="text-[10px] text-slate-500 mt-0.5">Northwest Univ. · 박민지</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <span id="mobile-rate-badge" class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">1$ = ₩1,380</span>
+      <button onclick="lockAppNow()" id="mobile-lock-btn" class="hidden p-1.5 rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 transition" title="즉시 잠금">
+        <i data-lucide="lock" class="w-4 h-4"></i>
+      </button>
+      <button onclick="openSecurityModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition" title="보안 설정">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-6xl mx-auto p-4 md:p-8 pb-24 md:pb-12 overflow-x-hidden">
+
+    <!-- ==================== TAB 1: 예산관리 ==================== -->
+    <section id="tab-budget" class="tab-section space-y-6 fade-in">
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-slate-900">예산관리</h2>
+          <p class="text-sm text-slate-500 mt-0.5">내 돈(계좌·현금)과 부모님 지원을 분리 관리하며, <strong class="text-emerald-600">남은 예산은 내 돈 기준</strong>으로 계산됩니다.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openBudgetSettingsModal()" class="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 transition">
+            <i data-lucide="settings-2" class="w-3.5 h-3.5"></i> 총 예산·환율 설정
+          </button>
+          <button onclick="openAddExpenseModal()" class="flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-xl text-xs font-semibold text-white shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> 지출 등록
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary KPI Cards (4 Cards) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 1. 내 남은 예산 (핵심) -->
+        <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-5 card-shadow relative overflow-hidden">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-emerald-50">내 남은 예산 (부모님 미포함)</span>
+            <button onclick="openBudgetSettingsModal()" class="flex items-center gap-1 text-[11px] font-bold bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded-full transition" title="계좌/현금 예산·환율·개월 수 수정">
+              <i data-lucide="pencil" class="w-3 h-3"></i> 예산 수정
+            </button>
+          </div>
+          <div class="text-2xl font-bold tracking-tight" id="kpi-remaining-krw">₩0</div>
+          <div class="text-xs text-emerald-50 mt-1 font-medium" id="kpi-remaining-usd">≈ $0.00</div>
+          <div class="mt-3 pt-2.5 border-t border-white/20 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] text-emerald-50">
+              <span>내 총 예산 (계좌+현금)</span>
+              <span class="font-semibold" id="kpi-my-budget">₩0</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-emerald-100">
+              <span>계좌(카드) 잔액</span>
+              <span class="font-semibold" id="kpi-account-remaining">₩0</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-emerald-100">
+              <span>현금 잔액</span>
+              <span class="font-semibold" id="kpi-cash-remaining">₩0</span>
+            </div>
+            <div class="w-full h-1.5 bg-white/25 rounded-full overflow-hidden mt-1">
+              <div id="kpi-budget-progress" class="h-full bg-white rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-emerald-100">
+              <span id="kpi-budget-used-pct">사용 0%</span>
+              <span id="kpi-budget-left-pct">잔여 100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 월 적정 사용 가능액 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-600">월 적정 사용 가능액</span>
+              <span id="kpi-months-left" class="text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">4개월 기준</span>
+            </div>
+            <div class="text-2xl font-bold text-slate-900" id="kpi-monthly-krw">₩0</div>
+            <div class="text-xs text-indigo-600 mt-1 font-medium" id="kpi-monthly-usd">≈ $0.00 / 월</div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
+            <span class="text-slate-500">하루 적정 사용액</span>
+            <span class="font-bold text-slate-800" id="kpi-daily-krw">₩0</span>
+          </div>
+        </div>
+
+        <!-- 3. 내 돈 총 사용액 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-600">내 돈 총 사용액</span>
+              <i data-lucide="credit-card" class="w-4 h-4 text-indigo-500"></i>
+            </div>
+            <div class="text-2xl font-bold text-slate-900" id="kpi-my-spent-krw">₩0</div>
+            <div class="text-xs text-slate-500 mt-1" id="kpi-my-spent-usd">≈ $0.00</div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-[11px]">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">계좌/카드 사용</span>
+              <span class="font-bold text-blue-600" id="kpi-my-account">₩0</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">현금 사용</span>
+              <span class="font-bold text-teal-600" id="kpi-my-cash">₩0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 부모님 지원 & 총 사용 금액 -->
+        <div class="bg-white rounded-2xl p-5 border border-violet-200/80 card-shadow flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-violet-700">부모님 지원 사용 (예산 제외)</span>
+              <i data-lucide="heart-handshake" class="w-4 h-4 text-violet-500"></i>
+            </div>
+            <div class="text-2xl font-bold text-violet-900" id="kpi-parents-krw">₩0</div>
+            <div class="text-xs text-violet-600 mt-1" id="kpi-parents-usd">≈ $0.00</div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-violet-100 flex items-center justify-between text-[11px]">
+            <span class="text-slate-500">전체 총 사용 (내돈+부모님)</span>
+            <span class="font-bold text-slate-900" id="kpi-total-all-krw">₩0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculator & Receipt Scanner Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- 환율 & 환전 계산기 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+              <i data-lucide="arrow-left-right" class="w-4 h-4 text-indigo-600"></i> 실시간 환율 · 환전 계산기
+            </h3>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-slate-500">1 USD =</span>
+              <input type="number" id="rate-input" value="1380" onchange="updateExchangeRate(this.value)" class="w-20 px-2 py-1 border border-slate-300 rounded-lg text-right font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <span class="text-slate-500">KRW</span>
+              <button type="button" onclick="fetchTodayExchangeRate()" id="btn-fetch-rate" class="ml-1 flex items-center gap-1 px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg transition whitespace-nowrap" title="오늘의 실시간 환율 적용">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i> 당일 환율
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/60">
+              <label class="text-[11px] font-semibold text-slate-500 block mb-1">미국 달러 (USD)</label>
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400 font-bold">$</span>
+                <input type="number" id="calc-usd" placeholder="100" oninput="convertCurrency('usd')" class="w-full bg-transparent text-lg font-bold text-slate-900 focus:outline-none" />
+              </div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/60">
+              <label class="text-[11px] font-semibold text-slate-500 block mb-1">한국 원화 (KRW)</label>
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400 font-bold">₩</span>
+                <input type="number" id="calc-krw" placeholder="138000" oninput="convertCurrency('krw')" class="w-full bg-transparent text-lg font-bold text-slate-900 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 영수증 스캔 / 사진 등록 (AI) -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+              <i data-lucide="scan-line" class="w-4 h-4 text-emerald-600"></i> 영수증 AI 스캔 등록
+            </h3>
+            <span class="text-[10px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">사진 → 자동 입력</span>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-3">
+            <label class="w-full sm:flex-1 border-2 border-dashed border-slate-300 hover:border-indigo-400 bg-slate-50 hover:bg-indigo-50/40 rounded-xl p-3.5 text-center cursor-pointer transition flex items-center justify-center gap-2">
+              <i data-lucide="camera" class="w-5 h-5 text-indigo-500"></i>
+              <span class="text-xs font-semibold text-slate-700">영수증 사진 찍기 / 업로드</span>
+              <input type="file" id="receipt-upload" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptUpload(event)" />
+            </label>
+            <div id="receipt-status" class="hidden w-full sm:w-44 text-xs text-slate-600 bg-slate-100 rounded-xl p-2.5 flex items-center gap-2">
+              <div class="animate-spin w-4 h-4 border-2 border-indigo-600 border-t-transparent rounded-full shrink-0"></div>
+              <span class="truncate">영수증 분석 중...</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2">영수증 이미지를 올리면 Gemini AI가 상호명·금액·통화(USD/KRW)·날짜를 추출해 등록 창에 채워줍니다.</p>
+        </div>
+      </div>
+
+      <!-- Expenses & Planned Expenses Section -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow overflow-hidden">
+        <!-- Sub-tabs & Filter -->
+        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl w-fit">
+            <button onclick="switchExpenseSubTab('actual')" id="subtab-actual" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">
+              완료된 지출 <span id="count-actual" class="ml-1 text-indigo-600">0</span>
+            </button>
+            <button onclick="switchExpenseSubTab('planned')" id="subtab-planned" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+              예정 지출 <span id="count-planned" class="ml-1 text-amber-600">0</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <select id="expense-source-filter" onchange="renderExpenses()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">모든 출처</option>
+              <option value="my_account">내 돈 (계좌)</option>
+              <option value="my_cash">내 돈 (현금)</option>
+              <option value="parents">부모님 지원</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Planned Info Banner -->
+        <div id="planned-banner" class="hidden bg-amber-50 border-b border-amber-200/70 px-4 py-2.5 text-xs text-amber-800 flex items-center justify-between">
+          <span class="flex items-center gap-1.5 font-medium">
+            <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+            예정 지출 항목의 <strong>[사용 완료]</strong> 버튼을 누르면 즉시 실제 지출로 전환되어 예산에 반영됩니다.
+          </span>
+          <span class="font-bold shrink-0 ml-2" id="planned-total-display">합계 ₩0</span>
+        </div>
+
+        <!-- Expense List -->
+        <div id="expense-list" class="divide-y divide-slate-100">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 여행관리 & 지도 ==================== -->
+    <section id="tab-travel" class="tab-section hidden space-y-6 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-slate-900">여행관리 & 지도</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Northwest University (Kirkland) 중심의 시애틀·근교 명소 지도, 하루 코스 생성, 예약 관리</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="focusMapOnNU()" class="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 transition">
+            <i data-lucide="navigation" class="w-3.5 h-3.5"></i> 학교 위치
+          </button>
+          <button onclick="openAddPlaceModal()" class="flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-xl text-xs font-semibold text-white shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> 여행지 추가
+          </button>
+        </div>
+      </div>
+
+      <!-- Map & Daily Course Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow">
+          <div id="travel-map"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i> AI 하루 코스 추천
+              </h3>
+              <button onclick="generateAICourse()" id="btn-ai-course" class="flex items-center gap-1 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold rounded-lg transition">
+                <i data-lucide="wand-2" class="w-3 h-3"></i> AI 추천
+              </button>
+            </div>
+            <div id="course-container" class="space-y-2 max-h-[310px] overflow-y-auto pr-1">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Places List -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="font-bold text-sm text-slate-900">추천 여행지 리스트</h3>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="filterPlaces('all')" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 transition">전체</button>
+            <button onclick="filterPlaces('커클랜드')" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 transition">커클랜드</button>
+            <button onclick="filterPlaces('시애틀 시내')" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 transition">시애틀 시내</button>
+            <button onclick="filterPlaces('자연/근교')" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 transition">자연/근교</button>
+          </div>
+        </div>
+        <div id="places-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Bookings Checklist -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+            <i data-lucide="calendar-check" class="w-4 h-4 text-emerald-600"></i> 숙소 · 항공 예약 체크리스트
+          </h3>
+          <button onclick="openAddBookingModal()" class="flex items-center gap-1 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> 예약 추가
+          </button>
+        </div>
+        <div id="bookings-list" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 영어 번역기 ==================== -->
+    <section id="tab-translator" class="tab-section hidden space-y-6 fade-in">
+      <div>
+        <h2 class="text-xl md:text-2xl font-bold text-slate-900">영어 번역기</h2>
+        <p class="text-sm text-slate-500 mt-0.5">상황별 말투(일상/친구, 교수님 이메일, 쇼핑/식당)에 맞춘 자연스러운 번역과 발음 듣기</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow space-y-4">
+        <!-- Direction & Tone -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-fit">
+            <button onclick="setTranslateDir('ko-en')" id="dir-ko-en" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">한국어 → English</button>
+            <button onclick="setTranslateDir('en-ko')" id="dir-en-ko" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">English → 한국어</button>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-semibold text-slate-500 mr-1">말투:</span>
+            <button onclick="setTranslateTone('일상/친구')" data-tone="일상/친구" class="tone-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">일상/친구</button>
+            <button onclick="setTranslateTone('교수님 이메일')" data-tone="교수님 이메일" class="tone-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">교수님 이메일</button>
+            <button onclick="setTranslateTone('쇼핑/식당')" data-tone="쇼핑/식당" class="tone-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">쇼핑/식당</button>
+          </div>
+        </div>
+
+        <!-- Input & Output Boxes -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col">
+            <label id="trans-src-label" class="text-xs font-bold text-slate-500 mb-2">한국어 입력</label>
+            <textarea id="trans-input" rows="5" placeholder="번역할 문장을 입력하세요..." class="w-full bg-transparent text-sm text-slate-900 resize-none focus:outline-none"></textarea>
+            <div class="pt-3 flex justify-end">
+              <button onclick="runTranslation()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 번역하기
+              </button>
+            </div>
+          </div>
+          <div class="bg-indigo-50/40 border border-indigo-200/70 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <label id="trans-dst-label" class="text-xs font-bold text-indigo-700 mb-2 block">English 결과</label>
+              <div id="trans-output" class="text-sm font-medium text-slate-900 whitespace-pre-wrap min-h-[100px]">번역 결과가 여기에 표시됩니다.</div>
+            </div>
+            <div class="pt-3 flex items-center justify-end gap-2">
+              <button onclick="speakTranslation()" class="px-3 py-1.5 bg-white border border-indigo-200 hover:bg-indigo-50 text-indigo-700 text-xs font-bold rounded-xl transition flex items-center gap-1">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> 발음 듣기
+              </button>
+              <button onclick="copyTranslation()" class="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition flex items-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> 복사
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Phrases -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow space-y-3">
+        <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+          <i data-lucide="bookmark" class="w-4 h-4 text-amber-500"></i> 교환학생 필수 회화 카드
+        </h3>
+        <div id="quick-phrases" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 할 일 관리 ==================== -->
+    <section id="tab-todo" class="tab-section hidden space-y-6 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-slate-900">할 일 관리</h2>
+          <p class="text-sm text-slate-500 mt-0.5">출국 준비부터 학업, 기숙사 생활, 여행 버킷리스트까지 한눈에 관리하세요.</p>
+        </div>
+        <button onclick="openAddTodoModal()" class="flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-xl text-xs font-semibold text-white shadow-sm transition w-fit">
+          <i data-lucide="plus" class="w-4 h-4"></i> 할 일 추가
+        </button>
+      </div>
+
+      <!-- Todo View Filter -->
+      <div class="flex items-center gap-2 bg-white border border-slate-200 p-1.5 rounded-xl w-fit card-shadow">
+        <button onclick="switchTodoView('all')" id="todoview-all" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">전체</button>
+        <button onclick="switchTodoView('today')" id="todoview-today" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">오늘 할 일</button>
+        <button onclick="switchTodoView('category')" id="todoview-category" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">항목별 진행률</button>
+      </div>
+
+      <!-- Todo Content -->
+      <div id="todo-content" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-2 flex items-center justify-around">
+    <button onclick="switchTab('budget')" data-tab="budget" class="mob-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[10px] font-bold text-indigo-600">
+      <i data-lucide="wallet" class="w-5 h-5"></i> 예산관리
+    </button>
+    <button onclick="switchTab('travel')" data-tab="travel" class="mob-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[10px] font-bold text-slate-400">
+      <i data-lucide="map-pin" class="w-5 h-5"></i> 여행관리
+    </button>
+    <button onclick="switchTab('translator')" data-tab="translator" class="mob-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[10px] font-bold text-slate-400">
+      <i data-lucide="languages" class="w-5 h-5"></i> 영어번역
+    </button>
+    <button onclick="switchTab('todo')" data-tab="todo" class="mob-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[10px] font-bold text-slate-400">
+      <i data-lucide="check-square" class="w-5 h-5"></i> 할 일
+    </button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add/Edit Expense Modal -->
+  <div id="expense-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="expense-modal-title" class="font-bold text-lg text-slate-900">지출 등록</h3>
+        <button onclick="closeModal('expense-modal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveExpense(event)" class="space-y-3">
+        <input type="hidden" id="exp-id" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">상태</label>
+            <select id="exp-status" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium">
+              <option value="actual">완료된 지출</option>
+              <option value="planned">예정 지출</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">자금 출처</label>
+            <select id="exp-source" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium">
+              <option value="my_account">내 돈 (계좌/카드)</option>
+              <option value="my_cash">내 돈 (현금)</option>
+              <option value="parents">부모님 지원 (예산 제외)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">내용 / 상호명</label>
+          <input type="text" id="exp-title" required placeholder="예: Trader Joe's 장보기" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="text-xs font-semibold text-slate-600 block mb-1">금액</label>
+            <input type="number" step="0.01" id="exp-amount" required placeholder="0" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">통화</label>
+            <select id="exp-currency" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold">
+              <option value="USD">USD ($)</option>
+              <option value="KRW">KRW (₩)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">카테고리</label>
+            <select id="exp-category" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+              <option>식비/마트</option>
+              <option>교통/항공</option>
+              <option>숙소/기숙사</option>
+              <option>쇼핑/생활</option>
+              <option>여행/여가</option>
+              <option>학업/교재</option>
+              <option>기타</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">날짜</label>
+            <input type="date" id="exp-date" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">메모 (선택)</label>
+          <input type="text" id="exp-memo" placeholder="간단 메모" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('expense-modal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-semibold">취소</button>
+          <button type="submit" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Budget Settings Modal (계좌/카드 & 현금 분리 + 당일 환율) -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg text-slate-900">총 예산 · 환율 설정</h3>
+        <button onclick="closeModal('settings-modal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">입력 통화 선택</label>
+          <select id="set-budget-currency" onchange="handleBudgetCurrencyChange()" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold bg-slate-50">
+            <option value="KRW">원화 (₩ KRW)</option>
+            <option value="USD">달러 ($ USD)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-blue-700 block mb-1">내 계좌 / 카드 예산</label>
+            <input type="number" id="set-account-budget" oninput="updateBudgetPreview()" class="w-full px-3 py-2 border border-blue-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-teal-700 block mb-1">내 현금 예산</label>
+            <input type="number" id="set-cash-budget" oninput="updateBudgetPreview()" class="w-full px-3 py-2 border border-teal-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-600">합계 총 예산 (내 돈)</span>
+          <div class="text-right">
+            <div id="set-budget-total-display" class="font-bold text-slate-900">₩0</div>
+            <div id="set-budget-preview" class="text-[11px] text-indigo-600 font-semibold">≈ $0.00</div>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-slate-600">기준 환율 (1 USD = ? KRW)</label>
+            <button type="button" onclick="fetchTodayExchangeRate(true)" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i> 당일 환율 적용
+            </button>
+          </div>
+          <input type="number" id="set-rate" oninput="updateBudgetPreview()" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">잔여 교환학생 기간 (개월 수)</label>
+          <input type="number" step="0.5" min="0.5" max="12" id="set-months" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="text-[11px] text-slate-400 mt-1">입력한 개월 수 기준으로 '월 적정 사용 가능액'이 즉시 재계산됩니다.</p>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('settings-modal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition">취소</button>
+          <button type="button" onclick="saveBudgetSettings()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl transition">저장하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Place Modal -->
+  <div id="place-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl fade-in">
+      <h3 class="font-bold text-lg text-slate-900 mb-4">새 여행지 추가</h3>
+      <form onsubmit="savePlace(event)" class="space-y-3">
+        <input type="text" id="place-name" required placeholder="장소명 (예: Gas Works Park)" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+        <select id="place-region" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+          <option>시애틀 시내</option>
+          <option>커클랜드</option>
+          <option>자연/근교</option>
+        </select>
+        <input type="text" id="place-note" placeholder="간단 설명 / 추천 포인트" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" step="any" id="place-lat" placeholder="위도 (예: 47.6456)" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+          <input type="number" step="any" id="place-lng" placeholder="경도 (예: -122.3344)" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('place-modal')" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-sm font-semibold">취소</button>
+          <button type="submit" class="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold">추가</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Booking Modal -->
+  <div id="booking-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl fade-in">
+      <h3 class="font-bold text-lg text-slate-900 mb-4">예약 추가</h3>
+      <form onsubmit="saveBooking(event)" class="space-y-3">
+        <select id="bk-type" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+          <option value="항공">항공</option>
+          <option value="숙소">숙소</option>
+          <option value="투어/티켓">투어/티켓</option>
+          <option value="교통">교통</option>
+        </select>
+        <input type="text" id="bk-title" required placeholder="예: 밴쿠버 주말 에어비앤비" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+        <input type="text" id="bk-date" required placeholder="날짜 (예: 2027.03.12 ~ 03.14)" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+        <input type="text" id="bk-code" placeholder="예약번호 (선택)" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('booking-modal')" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-sm font-semibold">취소</button>
+          <button type="submit" class="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Todo Modal -->
+  <div id="todo-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl fade-in">
+      <h3 class="font-bold text-lg text-slate-900 mb-4">새 할 일 추가</h3>
+      <form onsubmit="saveTodo(event)" class="space-y-3">
+        <input type="text" id="td-title" required placeholder="할 일 내용" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+        <select id="td-category" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+          <option>출국/비자/서류</option>
+          <option>학업/수강신청</option>
+          <option>기숙사/생활</option>
+          <option>금융/통신</option>
+          <option>여행/버킷리스트</option>
+        </select>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="date" id="td-due" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+          <select id="td-priority" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+            <option value="높음">우선순위: 높음</option>
+            <option value="보통" selected>우선순위: 보통</option>
+            <option value="낮음">우선순위: 낮음</option>
+          </select>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-700 pt-1">
+          <input type="checkbox" id="td-today" class="rounded text-indigo-600" /> 오늘 해야할 일에 추가
+        </label>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('todo-modal')" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-sm font-semibold">취소</button>
+          <button type="submit" class="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold">추가</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Message -->
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg z-50"></div>
+
+  <!-- Security Settings Modal -->
+  <div id="security-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl fade-in max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-indigo-600"></i> 보안 및 데이터 보호
+        </h3>
+        <button onclick="closeModal('security-modal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Status Badge -->
+      <div id="sec-status-banner" class="p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 bg-amber-50 border-amber-200 text-amber-800">
+        <i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i>
+        <span id="sec-status-text">앱 잠금 PIN이 설정되지 않았습니다. 보안을 위해 PIN 설정을 권장합니다.</span>
+      </div>
+
+      <!-- PIN Setup / Change -->
+      <div class="space-y-2.5">
+        <label class="text-xs font-bold text-slate-700 block">앱 잠금 PIN (4~6자리 숫자)</label>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="password" inputmode="numeric" maxlength="6" id="sec-pin-input" placeholder="새 PIN (4~6자리)" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input type="password" inputmode="numeric" maxlength="6" id="sec-pin-confirm" placeholder="PIN 확인" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex gap-2">
+          <button onclick="saveSecurityPin()" class="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition">PIN 저장 / 변경</button>
+          <button onclick="removeSecurityPin()" id="btn-remove-pin" class="hidden px-3 py-2 bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 text-xs font-bold rounded-xl transition">PIN 해제</button>
+        </div>
+      </div>
+
+      <!-- Encryption Toggle & Auto-lock -->
+      <div class="space-y-3 pt-3 border-t border-slate-100">
+        <label class="flex items-center justify-between cursor-pointer">
+          <div>
+            <span class="text-xs font-bold text-slate-800 block">로컬 데이터 AES-256-GCM 암호화 저장</span>
+            <span class="text-[11px] text-slate-500">PIN 기반 키(PBKDF2 SHA-256)로 저장소를 암호화합니다.</span>
+          </div>
+          <input type="checkbox" id="sec-encrypt-toggle" onchange="toggleEncryptionOption(this.checked)" class="w-4 h-4 accent-indigo-600 rounded" />
+        </label>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-800">자동 잠금 시간</span>
+          <select id="sec-autolock" onchange="updateAutoLockSetting(this.value)" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 font-semibold text-slate-700">
+            <option value="0">사용 안 함</option>
+            <option value="1">1분 미사용 시</option>
+            <option value="5">5분 미사용 시</option>
+            <option value="15">15분 미사용 시</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Backup & Wipe -->
+      <div class="space-y-2.5 pt-3 border-t border-slate-100">
+        <label class="text-xs font-bold text-slate-700 block">데이터 백업 및 관리</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackupFile()" class="py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> 백업 내보내기
+          </button>
+          <label class="py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> 백업 가져오기
+            <input type="file" accept="application/json" class="hidden" onchange="importBackupFile(event)" />
+          </label>
+        </div>
+        <button onclick="wipeAllLocalData()" class="w-full py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 모든 데이터 완전 삭제
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen PIN Lock Overlay -->
+  <div id="lock-overlay" class="hidden fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur-lg flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-xs p-7 text-center shadow-2xl space-y-5">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+        <i data-lucide="lock" class="w-7 h-7"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-lg text-slate-900">교환학생 올인원 잠금</h3>
+        <p class="text-xs text-slate-500 mt-1">설정한 4~6자리 PIN을 입력하세요.</p>
+      </div>
+      <input type="password" inputmode="numeric" maxlength="6" id="unlock-pin-input" onkeydown="if(event.key==='Enter') attemptUnlock()" placeholder="••••" class="w-full text-center text-2xl tracking-[0.5em] font-bold px-4 py-3 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <p id="unlock-error" class="hidden text-xs font-semibold text-rose-600"></p>
+      <button onclick="attemptUnlock()" id="unlock-btn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-2xl transition">잠금 해제</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEY = 'nu_exchange_2027_v1';
+    const SEC_KEY = 'nu_exchange_2027_sec_v1';
+    const ENC_STORAGE_KEY = 'nu_exchange_2027_enc_v1';
+
+    const DEFAULT_STATE = {
+      budget: {
+        myAccountBudgetKRW: 5000000,
+        myCashBudgetKRW: 1000000,
+        myTotalKRW: 6000000,
+        exchangeRate: 1380,
+        monthsLeft: 4
+      },
+      expenses: [
+        {
+          id: 'e_1',
+          status: 'actual',
+          source: 'my_account',
+          title: 'Trader Joe\'s 장보기',
+          amount: 45.50,
+          currency: 'USD',
+          category: '식비/마트',
+          date: '2027-01-10',
+          memo: '첫 주 식재료'
+        },
+        {
+          id: 'e_2',
+          status: 'actual',
+          source: 'parents',
+          title: '대한항공 KE41 왕복 항공권',
+          amount: 1650000,
+          currency: 'KRW',
+          category: '교통/항공',
+          date: '2026-12-15',
+          memo: '부모님 지원'
+        },
+        {
+          id: 'e_3',
+          status: 'planned',
+          source: 'my_cash',
+          title: '시애틀 시내 교통카드 충전',
+          amount: 50,
+          currency: 'USD',
+          category: '교통/항공',
+          date: '2027-01-12',
+          memo: 'ORCA 카드'
+        }
+      ],
+      places: [
+        { id: 'p_1', name: 'Northwest University', region: '커클랜드', note: '교환학생 캠퍼스', lat: 47.6612, lng: -122.1928, status: '방문 완료' },
+        { id: 'p_2', name: 'Pike Place Market', region: '시애틀 시내', note: '시애틀 대표 시장 & 스타벅스 1호점', lat: 47.6097, lng: -122.3422, status: '가고 싶은 곳' },
+        { id: 'p_3', name: 'Space Needle', region: '시애틀 시내', note: '시애틀 랜드마크 전망대', lat: 47.6205, lng: -122.3493, status: '가고 싶은 곳' },
+        { id: 'p_4', name: 'Kirkland Waterfront', region: '커클랜드', note: '노을 예쁜 호숫가 산책로', lat: 47.6769, lng: -122.2087, status: '가고 싶은 곳' },
+        { id: 'p_5', name: 'Snoqualmie Falls', region: '자연/근교', note: '근교 대형 폭포 드라이브 코스', lat: 47.5417, lng: -121.8377, status: '가고 싶은 곳' }
+      ],
+      course: [
+        { time: '09:30', spot: 'Northwest University 출발', desc: '버스 또는 우버로 커클랜드 이동' },
+        { time: '11:00', spot: 'Pike Place Market', desc: '브런치 및 스타벅스 1호점 구경' },
+        { time: '14:00', spot: 'Space Needle', desc: '모노레일 타고 이동 후 시애틀 전망 감상' },
+        { time: '17:30', spot: 'Kirkland Waterfront', desc: '노을 감상하며 저녁 식사' }
+      ],
+      bookings: [
+        { id: 'b_1', type: '항공', title: '대한항공 KE41 (ICN → SEA)', date: '2027.01.08 16:40', code: 'KE41-2027', done: true }
+      ],
+      todos: [
+        { id: 't_1', title: 'F-1 비자 인터뷰 서류 챙기기', category: '출국/비자/서류', due: '2026-12-28', priority: '높음', today: true, done: false },
+        { id: 't_2', title: '미국 유심/eSIM 개통 신청', category: '금융/통신', due: '2027-01-03', priority: '보통', today: false, done: false },
+        { id: 't_3', title: '2027 봄학기 수강신청 장바구니 담기', category: '학업/수강신청', due: '2027-01-05', priority: '높음', today: true, done: false }
+      ]
+    };
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.budget) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    let state = loadInitialState();
+    let currentTab = 'budget';
+    let expenseSubTab = 'actual';
+    let placeFilter = 'all';
+    let translateDir = 'ko-en';
+    let translateTone = '일상/친구';
+    let todoView = 'all';
+    let mapInstance = null;
+    let mapMarkers = [];
+
+    let sessionPin = null;
+    let secConfig = loadSecConfig();
+    let autoLockTimer = null;
+    let unlockFailCount = 0;
+    let unlockLockoutUntil = 0;
+
+    function loadSecConfig() {
+      try {
+        const raw = localStorage.getItem(SEC_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { pinHash: null, pinSalt: null, encryptEnabled: false, autoLockMinutes: 0 };
+    }
+
+    function saveSecConfig() {
+      try { localStorage.setItem(SEC_KEY, JSON.stringify(secConfig)); } catch (e) {}
+    }
+
+    // ==================== SECURITY HELPERS (XSS & CRYPTO) ====================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(url) {
+      if (!url) return '';
+      try {
+        const parsed = new URL(String(url), window.location.href);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return parsed.href;
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function bufToBase64(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)));
+    }
+
+    function base64ToBuf(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    async function deriveKeyFromPin(pin, saltBuf, usage) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBuf, iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        usage
+      );
+    }
+
+    async function hashPinWithSalt(pin, saltB64) {
+      const enc = new TextEncoder();
+      const saltBuf = base64ToBuf(saltB64);
+      const baseKey = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: saltBuf, iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        256
+      );
+      return bufToBase64(bits);
+    }
+
+    async function encryptPayload(jsonStr, pin) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKeyFromPin(pin, salt, ['encrypt']);
+      const enc = new TextEncoder();
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(jsonStr));
+      return { salt: bufToBase64(salt), iv: bufToBase64(iv), data: bufToBase64(cipher) };
+    }
+
+    async function decryptPayload(payloadObj, pin) {
+      const key = await deriveKeyFromPin(pin, base64ToBuf(payloadObj.salt), ['decrypt']);
+      const plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: base64ToBuf(payloadObj.iv) },
+        key,
+        base64ToBuf(payloadObj.data)
+      );
+      return new TextDecoder().decode(plain);
+    }
+
+    function saveState() {
+      try {
+        const jsonStr = JSON.stringify(state);
+        if (secConfig.encryptEnabled && secConfig.pinHash && sessionPin) {
+          encryptPayload(jsonStr, sessionPin).then(encObj => {
+            localStorage.setItem(ENC_STORAGE_KEY, JSON.stringify(encObj));
+            localStorage.removeItem(STORAGE_KEY);
+          }).catch(() => {});
+        } else {
+          localStorage.setItem(STORAGE_KEY, jsonStr);
+        }
+      } catch (e) {}
+    }
+
+    // ==================== APP LOCK & SECURITY UI ====================
+    function updateSecurityUI() {
+      const hasPin = Boolean(secConfig.pinHash);
+      document.getElementById('sidebar-lock-btn')?.classList.toggle('hidden', !hasPin);
+      document.getElementById('mobile-lock-btn')?.classList.toggle('hidden', !hasPin);
+      document.getElementById('btn-remove-pin')?.classList.toggle('hidden', !hasPin);
+
+      const banner = document.getElementById('sec-status-banner');
+      const textEl = document.getElementById('sec-status-text');
+      if (banner && textEl) {
+        if (hasPin && secConfig.encryptEnabled) {
+          banner.className = 'p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 bg-emerald-50 border-emerald-200 text-emerald-800';
+          textEl.textContent = '보안 상태: PIN 잠금 + AES-256-GCM 암호화 저장 활성화됨';
+        } else if (hasPin) {
+          banner.className = 'p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 bg-indigo-50 border-indigo-200 text-indigo-800';
+          textEl.textContent = '보안 상태: PIN 잠금 활성화됨 (로컬 암호화 옵션 꺼짐)';
+        } else {
+          banner.className = 'p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 bg-amber-50 border-amber-200 text-amber-800';
+          textEl.textContent = '앱 잠금 PIN이 설정되지 않았습니다. 보안을 위해 PIN 설정을 권장합니다.';
+        }
+      }
+      const encToggle = document.getElementById('sec-encrypt-toggle');
+      if (encToggle) encToggle.checked = Boolean(secConfig.encryptEnabled);
+      const autoEl = document.getElementById('sec-autolock');
+      if (autoEl) autoEl.value = String(secConfig.autoLockMinutes || 0);
+    }
+
+    function openSecurityModal() {
+      updateSecurityUI();
+      document.getElementById('sec-pin-input').value = '';
+      document.getElementById('sec-pin-confirm').value = '';
+      openModal('security-modal');
+      lucide.createIcons();
+    }
+
+    async function saveSecurityPin() {
+      const p1 = document.getElementById('sec-pin-input').value.trim();
+      const p2 = document.getElementById('sec-pin-confirm').value.trim();
+      if (!/^\d{4,6}$/.test(p1)) {
+        showToast('PIN은 4~6자리 숫자로 입력해주세요.');
+        return;
+      }
+      if (p1 !== p2) {
+        showToast('PIN 확인 값이 일치하지 않습니다.');
+        return;
+      }
+      const salt = bufToBase64(crypto.getRandomValues(new Uint8Array(16)));
+      const hash = await hashPinWithSalt(p1, salt);
+      secConfig.pinSalt = salt;
+      secConfig.pinHash = hash;
+      sessionPin = p1;
+      saveSecConfig();
+      saveState();
+      updateSecurityUI();
+      resetAutoLockTimer();
+      document.getElementById('sec-pin-input').value = '';
+      document.getElementById('sec-pin-confirm').value = '';
+      showToast('앱 잠금 PIN이 저장되었습니다.');
+    }
+
+    function removeSecurityPin() {
+      secConfig.pinHash = null;
+      secConfig.pinSalt = null;
+      secConfig.encryptEnabled = false;
+      sessionPin = null;
+      localStorage.removeItem(ENC_STORAGE_KEY);
+      saveSecConfig();
+      saveState();
+      updateSecurityUI();
+      showToast('PIN 잠금이 해제되었습니다.');
+    }
+
+    function toggleEncryptionOption(enabled) {
+      if (enabled && !secConfig.pinHash) {
+        document.getElementById('sec-encrypt-toggle').checked = false;
+        showToast('암호화 저장을 켜려면 먼저 PIN을 설정해주세요.');
+        return;
+      }
+      secConfig.encryptEnabled = enabled;
+      saveSecConfig();
+      saveState();
+      updateSecurityUI();
+      showToast(enabled ? 'AES-256-GCM 암호화 저장이 켜졌습니다.' : '암호화 저장이 꺼졌습니다.');
+    }
+
+    function updateAutoLockSetting(mins) {
+      secConfig.autoLockMinutes = Number(mins) || 0;
+      saveSecConfig();
+      resetAutoLockTimer();
+      showToast(secConfig.autoLockMinutes > 0 ? `${secConfig.autoLockMinutes}분 자동 잠금이 설정되었습니다.` : '자동 잠금이 해제되었습니다.');
+    }
+
+    function lockAppNow() {
+      if (!secConfig.pinHash) {
+        showToast('먼저 보안 설정에서 PIN을 등록해주세요.');
+        return;
+      }
+      document.getElementById('unlock-pin-input').value = '';
+      document.getElementById('unlock-error').classList.add('hidden');
+      document.getElementById('lock-overlay').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    async function attemptUnlock() {
+      const errEl = document.getElementById('unlock-error');
+      const now = Date.now();
+      if (now < unlockLockoutUntil) {
+        const secs = Math.ceil((unlockLockoutUntil - now) / 1000);
+        errEl.textContent = `잠시 후 다시 시도하세요 (${secs}초 남음)`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const pin = document.getElementById('unlock-pin-input').value.trim();
+      const computed = await hashPinWithSalt(pin, secConfig.pinSalt);
+      if (computed !== secConfig.pinHash) {
+        unlockFailCount++;
+        if (unlockFailCount >= 5) {
+          unlockLockoutUntil = Date.now() + 30000;
+          unlockFailCount = 0;
+          errEl.textContent = '5회 오류로 30초간 잠금됩니다.';
+        } else {
+          errEl.textContent = `PIN이 올바르지 않습니다. (${unlockFailCount}/5)`;
+        }
+        errEl.classList.remove('hidden');
+        return;
+      }
+      unlockFailCount = 0;
+      sessionPin = pin;
+      if (secConfig.encryptEnabled) {
+        try {
+          const encRaw = localStorage.getItem(ENC_STORAGE_KEY);
+          if (encRaw) {
+            const plain = await decryptPayload(JSON.parse(encRaw), pin);
+            state = JSON.parse(plain);
+            renderAllViews();
+          }
+        } catch (e) {}
+      }
+      document.getElementById('lock-overlay').classList.add('hidden');
+      resetAutoLockTimer();
+      showToast('잠금이 해제되었습니다.');
+    }
+
+    function resetAutoLockTimer() {
+      if (autoLockTimer) clearTimeout(autoLockTimer);
+      if (secConfig.pinHash && secConfig.autoLockMinutes > 0) {
+        autoLockTimer = setTimeout(() => {
+          if (document.getElementById('lock-overlay').classList.contains('hidden')) {
+            lockAppNow();
+          }
+        }, secConfig.autoLockMinutes * 60 * 1000);
+      }
+    }
+
+    async function exportBackupFile() {
+      const jsonStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nu_exchange_backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('백업 파일이 다운로드되었습니다.');
+    }
+
+    function importBackupFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !parsed.budget || !Array.isArray(parsed.expenses)) {
+            throw new Error('Invalid backup');
+          }
+          state = parsed;
+          saveState();
+          renderAllViews();
+          showToast('백업 데이터가 복원되었습니다.');
+        } catch (e) {
+          showToast('올바르지 않은 백업 파일입니다.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function wipeAllLocalData() {
+      const confirmed = window.confirm('정말 모든 로컬 데이터를 삭제할까요? 이 작업은 되돌릴 수 없습니다.');
+      if (!confirmed) return;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(ENC_STORAGE_KEY);
+      localStorage.removeItem(SEC_KEY);
+      secConfig = { pinHash: null, pinSalt: null, encryptEnabled: false, autoLockMinutes: 0 };
+      sessionPin = null;
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      updateSecurityUI();
+      renderAllViews();
+      closeModal('security-modal');
+      showToast('모든 로컬 데이터가 삭제되었습니다.');
+    }
+
+    function renderAllViews() {
+      renderBudgetKPIs();
+      renderExpenses();
+      renderPlaces();
+      renderCourse();
+      renderBookings();
+      renderQuickPhrases();
+      renderTodos();
+      if (mapInstance) renderMapMarkers();
+    }
+
+    // ==================== UTILITIES ====================
+    const fmtKRW = (n) => '₩' + Math.round(n).toLocaleString('ko-KR');
+    const fmtUSD = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function toKRW(amount, currency) {
+      return currency === 'USD' ? Number(amount) * state.budget.exchangeRate : Number(amount);
+    }
+
+    function toUSD(amount, currency) {
+      return currency === 'KRW' ? Number(amount) / state.budget.exchangeRate : Number(amount);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`;
+      });
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `mob-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[10px] font-bold ${active ? 'text-indigo-600' : 'text-slate-400'}`;
+      });
+
+      if (tab === 'travel') {
+        setTimeout(() => {
+          initMap();
+          if (mapInstance) mapInstance.invalidateSize();
+        }, 120);
+      }
+      lucide.createIcons();
+    }
+
+    // ==================== BUDGET MODULE ====================
+    function renderBudgetKPIs() {
+      const rate = state.budget.exchangeRate;
+      document.getElementById('rate-input').value = rate;
+      document.getElementById('sidebar-rate-display').textContent = `₩${rate.toLocaleString()}`;
+      document.getElementById('mobile-rate-badge').textContent = `1$ = ₩${rate.toLocaleString()}`;
+
+      let myAccountKRW = 0;
+      let myCashKRW = 0;
+      let parentsKRW = 0;
+
+      state.expenses.filter(e => e.status === 'actual').forEach(e => {
+        const krw = toKRW(e.amount, e.currency);
+        if (e.source === 'my_account') myAccountKRW += krw;
+        else if (e.source === 'my_cash') myCashKRW += krw;
+        else if (e.source === 'parents') parentsKRW += krw;
+      });
+
+      const mySpentKRW = myAccountKRW + myCashKRW;
+      const totalAllKRW = mySpentKRW + parentsKRW;
+      const accountBudgetKRW = Number(state.budget.myAccountBudgetKRW) || 0;
+      const cashBudgetKRW = Number(state.budget.myCashBudgetKRW) || 0;
+      const myTotalBudgetKRW = accountBudgetKRW + cashBudgetKRW;
+      state.budget.myTotalKRW = myTotalBudgetKRW;
+
+      const accountRemainingKRW = accountBudgetKRW - myAccountKRW;
+      const cashRemainingKRW = cashBudgetKRW - myCashKRW;
+      const remainingKRW = myTotalBudgetKRW - mySpentKRW;
+      const months = Math.max(0.5, Number(state.budget.monthsLeft) || 4);
+      const monthlyKRW = remainingKRW / months;
+      const dailyKRW = monthlyKRW / 30;
+
+      document.getElementById('kpi-remaining-krw').textContent = fmtKRW(remainingKRW);
+      document.getElementById('kpi-remaining-usd').textContent = `≈ ${fmtUSD(remainingKRW / rate)}`;
+      document.getElementById('kpi-my-budget').textContent = fmtKRW(myTotalBudgetKRW);
+      document.getElementById('kpi-account-remaining').textContent = fmtKRW(accountRemainingKRW);
+      document.getElementById('kpi-cash-remaining').textContent = fmtKRW(cashRemainingKRW);
+
+      const usedPct = myTotalBudgetKRW > 0
+        ? Math.min(100, Math.max(0, Math.round((mySpentKRW / myTotalBudgetKRW) * 100)))
+        : 0;
+      const leftPct = Math.max(0, 100 - usedPct);
+      const progressBar = document.getElementById('kpi-budget-progress');
+      progressBar.style.width = `${usedPct}%`;
+      progressBar.className = `h-full rounded-full transition-all duration-300 ${usedPct >= 90 ? 'bg-rose-200' : 'bg-white'}`;
+      document.getElementById('kpi-budget-used-pct').textContent = `사용 ${usedPct}%`;
+      document.getElementById('kpi-budget-left-pct').textContent = `잔여 ${leftPct}%`;
+
+      document.getElementById('kpi-months-left').textContent = `${months}개월 기준`;
+      document.getElementById('kpi-monthly-krw').textContent = fmtKRW(monthlyKRW);
+      document.getElementById('kpi-monthly-usd').textContent = `≈ ${fmtUSD(monthlyKRW / rate)} / 월`;
+      document.getElementById('kpi-daily-krw').textContent = fmtKRW(dailyKRW);
+
+      document.getElementById('kpi-my-spent-krw').textContent = fmtKRW(mySpentKRW);
+      document.getElementById('kpi-my-spent-usd').textContent = `≈ ${fmtUSD(mySpentKRW / rate)}`;
+      document.getElementById('kpi-my-account').textContent = fmtKRW(myAccountKRW);
+      document.getElementById('kpi-my-cash').textContent = fmtKRW(myCashKRW);
+
+      document.getElementById('kpi-parents-krw').textContent = fmtKRW(parentsKRW);
+      document.getElementById('kpi-parents-usd').textContent = `≈ ${fmtUSD(parentsKRW / rate)}`;
+      document.getElementById('kpi-total-all-krw').textContent = fmtKRW(totalAllKRW);
+    }
+
+    function updateExchangeRate(val) {
+      const n = Number(val);
+      if (n > 0) {
+        state.budget.exchangeRate = n;
+        saveState();
+        renderBudgetKPIs();
+        renderExpenses();
+        showToast(`환율이 1$ = ₩${n.toLocaleString()}로 업데이트되었습니다.`);
+      }
+    }
+
+    async function fetchTodayExchangeRate(fromModal = false) {
+      const btn = document.getElementById('btn-fetch-rate');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> 조회중';
+        lucide.createIcons();
+      }
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+        const krwRate = Math.round(data?.rates?.KRW);
+        if (!krwRate || krwRate <= 0) throw new Error('Invalid rate');
+
+        state.budget.exchangeRate = krwRate;
+        if (fromModal) {
+          const setRateEl = document.getElementById('set-rate');
+          if (setRateEl) setRateEl.value = krwRate;
+          updateBudgetPreview();
+        }
+        saveState();
+        renderBudgetKPIs();
+        renderExpenses();
+        convertCurrency('usd');
+        showToast(`당일 환율 적용 완료! (1$ = ₩${krwRate.toLocaleString()})`);
+      } catch (e) {
+        showToast('실시간 환율을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="refresh-cw" class="w-3 h-3"></i> 당일 환율';
+          lucide.createIcons();
+        }
+      }
+    }
+
+    function convertCurrency(from) {
+      const rate = state.budget.exchangeRate;
+      const usdEl = document.getElementById('calc-usd');
+      const krwEl = document.getElementById('calc-krw');
+      if (from === 'usd') {
+        krwEl.value = usdEl.value ? Math.round(Number(usdEl.value) * rate) : '';
+      } else {
+        usdEl.value = krwEl.value ? (Number(krwEl.value) / rate).toFixed(2) : '';
+      }
+    }
+
+    function switchExpenseSubTab(sub) {
+      expenseSubTab = sub;
+      const btnA = document.getElementById('subtab-actual');
+      const btnP = document.getElementById('subtab-planned');
+      const banner = document.getElementById('planned-banner');
+
+      if (sub === 'actual') {
+        btnA.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm';
+        btnP.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        banner.classList.add('hidden');
+      } else {
+        btnP.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-amber-700 shadow-sm';
+        btnA.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        banner.classList.remove('hidden');
+      }
+      renderExpenses();
+    }
+
+    function renderExpenses() {
+      const sourceFilter = document.getElementById('expense-source-filter').value;
+      const actualCount = state.expenses.filter(e => e.status === 'actual').length;
+      const plannedList = state.expenses.filter(e => e.status === 'planned');
+      document.getElementById('count-actual').textContent = actualCount;
+      document.getElementById('count-planned').textContent = plannedList.length;
+
+      const plannedTotalKRW = plannedList.reduce((acc, e) => acc + toKRW(e.amount, e.currency), 0);
+      document.getElementById('planned-total-display').textContent = `예정 합계 ${fmtKRW(plannedTotalKRW)}`;
+
+      const filtered = state.expenses
+        .filter(e => e.status === expenseSubTab)
+        .filter(e => sourceFilter === 'all' || e.source === sourceFilter)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const container = document.getElementById('expense-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-10 text-center text-sm text-slate-400">해당 조건의 ${expenseSubTab === 'actual' ? '완료된 지출' : '예정 지출'} 내역이 없습니다.</div>`;
+        return;
+      }
+
+      const sourceBadges = {
+        my_account: `<span class="text-[10px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">내돈·계좌</span>`,
+        my_cash: `<span class="text-[10px] font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full">내돈·현금</span>`,
+        parents: `<span class="text-[10px] font-bold bg-violet-50 text-violet-700 px-2 py-0.5 rounded-full">부모님(제외)</span>`
+      };
+
+      container.innerHTML = filtered.map(e => {
+        const krw = toKRW(e.amount, e.currency);
+        const usd = toUSD(e.amount, e.currency);
+        const mainAmt = e.currency === 'USD' ? fmtUSD(e.amount) : fmtKRW(e.amount);
+        const subAmt = e.currency === 'USD' ? fmtKRW(krw) : fmtUSD(usd);
+
+        return `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl ${e.source === 'parents' ? 'bg-violet-100 text-violet-600' : e.status === 'planned' ? 'bg-amber-100 text-amber-600' : 'bg-indigo-50 text-indigo-600'} flex items-center justify-center shrink-0">
+                <i data-lucide="${e.status === 'planned' ? 'clock' : 'receipt'}" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-sm text-slate-900">${escapeHtml(e.title)}</span>
+                  ${sourceBadges[e.source]}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+                  <span>${escapeHtml(e.date)}</span>
+                  <span>·</span>
+                  <span>${escapeHtml(e.category)}</span>
+                  ${e.memo ? `<span>· ${escapeHtml(e.memo)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3">
+              <div class="text-right">
+                <div class="font-bold text-sm ${e.source === 'parents' ? 'text-violet-700' : 'text-slate-900'}">${mainAmt}</div>
+                <div class="text-[11px] text-slate-400">≈ ${subAmt}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${e.status === 'planned' ? `
+                  <button onclick="markExpenseAsUsed('${escapeHtml(e.id)}')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg transition whitespace-nowrap">
+                    사용 완료
+                  </button>
+                ` : ''}
+                <button onclick="openEditExpenseModal('${escapeHtml(e.id)}')" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition" title="수정 (달러/현금)">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteExpense('${escapeHtml(e.id)}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="삭제">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openAddExpenseModal(prefill = null) {
+      document.getElementById('expense-modal-title').textContent = '지출 등록';
+      document.getElementById('exp-id').value = '';
+      document.getElementById('exp-status').value = prefill?.status || expenseSubTab;
+      document.getElementById('exp-source').value = prefill?.source || 'my_account';
+      document.getElementById('exp-title').value = prefill?.title || '';
+      document.getElementById('exp-amount').value = prefill?.amount || '';
+      document.getElementById('exp-currency').value = prefill?.currency || 'USD';
+      document.getElementById('exp-category').value = prefill?.category || '식비/마트';
+      document.getElementById('exp-date').value = prefill?.date || new Date().toISOString().split('T')[0];
+      document.getElementById('exp-memo').value = prefill?.memo || '';
+      openModal('expense-modal');
+    }
+
+    function openEditExpenseModal(id) {
+      const e = state.expenses.find(x => x.id === id);
+      if (!e) return;
+      document.getElementById('expense-modal-title').textContent = '지출 수정 (달러/원화·출처)';
+      document.getElementById('exp-id').value = e.id;
+      document.getElementById('exp-status').value = e.status;
+      document.getElementById('exp-source').value = e.source;
+      document.getElementById('exp-title').value = e.title;
+      document.getElementById('exp-amount').value = e.amount;
+      document.getElementById('exp-currency').value = e.currency;
+      document.getElementById('exp-category').value = e.category;
+      document.getElementById('exp-date').value = e.date;
+      document.getElementById('exp-memo').value = e.memo || '';
+      openModal('expense-modal');
+    }
+
+    function saveExpense(event) {
+      event.preventDefault();
+      const id = document.getElementById('exp-id').value;
+      const item = {
+        id: id || 'e_' + Date.now(),
+        status: document.getElementById('exp-status').value,
+        source: document.getElementById('exp-source').value,
+        title: document.getElementById('exp-title').value.trim(),
+        amount: Number(document.getElementById('exp-amount').value),
+        currency: document.getElementById('exp-currency').value,
+        category: document.getElementById('exp-category').value,
+        date: document.getElementById('exp-date').value,
+        memo: document.getElementById('exp-memo').value.trim()
+      };
+
+      if (id) {
+        const idx = state.expenses.findIndex(x => x.id === id);
+        if (idx !== -1) state.expenses[idx] = item;
+        showToast('지출 내역이 수정되었습니다.');
+      } else {
+        state.expenses.push(item);
+        showToast('새 지출이 등록되었습니다.');
+      }
+      saveState();
+      closeModal('expense-modal');
+      renderBudgetKPIs();
+      renderExpenses();
+    }
+
+    function markExpenseAsUsed(id) {
+      const e = state.expenses.find(x => x.id === id);
+      if (!e) return;
+      e.status = 'actual';
+      e.date = new Date().toISOString().split('T')[0];
+      saveState();
+      renderBudgetKPIs();
+      renderExpenses();
+      showToast(`"${e.title}" 항목이 사용 완료 처리되어 예산에 반영되었습니다!`);
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(x => x.id !== id);
+      saveState();
+      renderBudgetKPIs();
+      renderExpenses();
+      showToast('삭제되었습니다.');
+    }
+
+    function openBudgetSettingsModal() {
+      const accBudget = Number(state.budget.myAccountBudgetKRW) || 0;
+      const cashBudget = Number(state.budget.myCashBudgetKRW) || 0;
+      document.getElementById('set-account-budget').value = Math.round(accBudget);
+      document.getElementById('set-cash-budget').value = Math.round(cashBudget);
+      document.getElementById('set-budget-currency').value = 'KRW';
+      document.getElementById('set-rate').value = state.budget.exchangeRate;
+      document.getElementById('set-months').value = state.budget.monthsLeft;
+      updateBudgetPreview();
+      openModal('settings-modal');
+    }
+
+    function handleBudgetCurrencyChange() {
+      const cur = document.getElementById('set-budget-currency').value;
+      const accInput = document.getElementById('set-account-budget');
+      const cashInput = document.getElementById('set-cash-budget');
+      const rate = Number(document.getElementById('set-rate').value) || state.budget.exchangeRate;
+      const accVal = Number(accInput.value) || 0;
+      const cashVal = Number(cashInput.value) || 0;
+      if (cur === 'USD') {
+        accInput.value = (accVal / rate).toFixed(2);
+        cashInput.value = (cashVal / rate).toFixed(2);
+      } else {
+        accInput.value = Math.round(accVal * rate);
+        cashInput.value = Math.round(cashVal * rate);
+      }
+      updateBudgetPreview();
+    }
+
+    function updateBudgetPreview() {
+      const accAmt = Number(document.getElementById('set-account-budget').value) || 0;
+      const cashAmt = Number(document.getElementById('set-cash-budget').value) || 0;
+      const totalAmt = accAmt + cashAmt;
+      const cur = document.getElementById('set-budget-currency').value;
+      const rate = Number(document.getElementById('set-rate').value) || state.budget.exchangeRate;
+      const totalEl = document.getElementById('set-budget-total-display');
+      const previewEl = document.getElementById('set-budget-preview');
+      if (totalEl) {
+        totalEl.textContent = cur === 'KRW' ? fmtKRW(totalAmt) : fmtUSD(totalAmt);
+      }
+      if (!previewEl) return;
+      if (cur === 'KRW') {
+        previewEl.textContent = `≈ ${fmtUSD(rate > 0 ? totalAmt / rate : 0)}`;
+      } else {
+        previewEl.textContent = `≈ ${fmtKRW(totalAmt * rate)}`;
+      }
+    }
+
+    function saveBudgetSettings() {
+      const accAmt = Math.max(0, Number(document.getElementById('set-account-budget').value) || 0);
+      const cashAmt = Math.max(0, Number(document.getElementById('set-cash-budget').value) || 0);
+      const cur = document.getElementById('set-budget-currency').value;
+      const rate = Number(document.getElementById('set-rate').value);
+      const months = Number(document.getElementById('set-months').value);
+
+      if (rate > 0) state.budget.exchangeRate = rate;
+      if (months > 0) state.budget.monthsLeft = months;
+
+      const appliedRate = state.budget.exchangeRate;
+      state.budget.myAccountBudgetKRW = cur === 'USD' ? accAmt * appliedRate : accAmt;
+      state.budget.myCashBudgetKRW = cur === 'USD' ? cashAmt * appliedRate : cashAmt;
+      state.budget.myTotalKRW = state.budget.myAccountBudgetKRW + state.budget.myCashBudgetKRW;
+
+      saveState();
+      closeModal('settings-modal');
+      renderBudgetKPIs();
+      renderExpenses();
+      convertCurrency('usd');
+      showToast('계좌/현금 예산 및 환율 설정이 저장되었습니다.');
+    }
+
+    // ==================== GEMINI API HELPER ====================
+    async function callGeminiAPI(parts, jsonMode = false) {
+      const apiKey = "";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = { contents: [{ role: 'user', parts }] };
+      if (jsonMode) payload.generationConfig = { responseMimeType: "application/json" };
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('API Error');
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
+    // Receipt AI Scan
+    async function handleReceiptUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const statusEl = document.getElementById('receipt-status');
+      statusEl.classList.remove('hidden');
+
+      try {
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const base64 = reader.result.split(',')[1];
+          try {
+            const prompt = `Extract receipt info and return ONLY JSON with keys: title (string, merchant name), amount (number), currency ("USD" or "KRW"), date ("YYYY-MM-DD"), category (one of: "식비/마트", "교통/항공", "숙소/기숙사", "쇼핑/생활", "여행/여가", "학업/교재", "기타").`;
+            const text = await callGeminiAPI([
+              { text: prompt },
+              { inlineData: { mimeType: file.type || 'image/jpeg', data: base64 } }
+            ], true);
+            const parsed = JSON.parse(text);
+            openAddExpenseModal({
+              status: 'actual',
+              source: 'my_account',
+              title: parsed.title || '영수증 스캔 지출',
+              amount: parsed.amount || '',
+              currency: parsed.currency === 'KRW' ? 'KRW' : 'USD',
+              date: parsed.date || new Date().toISOString().split('T')[0],
+              category: parsed.category || '식비/마트',
+              memo: '영수증 AI 자동인식'
+            });
+            showToast('영수증 인식이 완료되었습니다!');
+          } catch (err) {
+            openAddExpenseModal({
+              status: 'actual',
+              source: 'my_account',
+              title: '영수증 지출 (직접 확인)',
+              amount: '',
+              currency: 'USD',
+              memo: '영수증 첨부됨'
+            });
+            showToast('자동 인식이 어려워 수동 입력 창을 열었습니다.');
+          } finally {
+            statusEl.classList.add('hidden');
+            event.target.value = '';
+          }
+        };
+        reader.readAsDataURL(file);
+      } catch (e) {
+        statusEl.classList.add('hidden');
+      }
+    }
+
+    // ==================== TRAVEL MODULE ====================
+    function initMap() {
+      const mapEl = document.getElementById('travel-map');
+      if (!mapEl || typeof L === 'undefined') {
+        showToast('지도 라이브러리를 불러오지 못했습니다. 네트워크를 확인해주세요.');
+        return;
+      }
+      if (!mapInstance) {
+        mapInstance = L.map('travel-map').setView([47.64, -122.27], 11);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          maxZoom: 19,
+          subdomains: 'abcd',
+          attribution: '&copy; OpenStreetMap &copy; CARTO'
+        }).addTo(mapInstance);
+      }
+      renderMapMarkers();
+      setTimeout(() => {
+        if (mapInstance) mapInstance.invalidateSize();
+      }, 250);
+    }
+
+    function renderMapMarkers() {
+      if (!mapInstance) return;
+      mapMarkers.forEach(m => mapInstance.removeLayer(m));
+      mapMarkers = [];
+      state.places.forEach(p => {
+        if (p.lat && p.lng) {
+          const marker = L.marker([Number(p.lat), Number(p.lng)]).addTo(mapInstance)
+            .bindPopup(`<strong>${escapeHtml(p.name)}</strong><br><span style="font-size:11px;color:#64748b">${escapeHtml(p.note)}</span>`);
+          mapMarkers.push(marker);
+        }
+      });
+    }
+
+    function focusMapOnNU() {
+      if (mapInstance) mapInstance.setView([47.6612, -122.1928], 13);
+    }
+
+    function focusPlaceOnMap(lat, lng) {
+      if (mapInstance && lat && lng) {
+        mapInstance.setView([lat, lng], 14);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function filterPlaces(region) {
+      placeFilter = region;
+      renderPlaces();
+    }
+
+    function renderPlaces() {
+      const filtered = placeFilter === 'all' ? state.places : state.places.filter(p => p.region === placeFilter);
+      const grid = document.getElementById('places-grid');
+      grid.innerHTML = filtered.map(p => `
+        <div class="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-bold text-sm text-slate-900">${escapeHtml(p.name)}</h4>
+              <button onclick="togglePlaceStatus('${escapeHtml(p.id)}')" class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${p.status === '방문 완료' ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-50 text-indigo-600'}">
+                ${escapeHtml(p.status)}
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(p.note)}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/50 text-[11px]">
+            <span class="text-slate-400 font-medium">${escapeHtml(p.region)}</span>
+            <button onclick="focusPlaceOnMap(${Number(p.lat)}, ${Number(p.lng)})" class="text-indigo-600 font-semibold hover:underline flex items-center gap-1">
+              <i data-lucide="map-pin" class="w-3 h-3"></i> 지도에서 보기
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function togglePlaceStatus(id) {
+      const p = state.places.find(x => x.id === id);
+      if (!p) return;
+      p.status = p.status === '방문 완료' ? '가고 싶은 곳' : '방문 완료';
+      saveState();
+      renderPlaces();
+    }
+
+    function openAddPlaceModal() { openModal('place-modal'); }
+    function savePlace(e) {
+      e.preventDefault();
+      state.places.push({
+        id: 'p_' + Date.now(),
+        name: document.getElementById('place-name').value.trim(),
+        region: document.getElementById('place-region').value,
+        note: document.getElementById('place-note').value.trim(),
+        lat: Number(document.getElementById('place-lat').value) || 47.62,
+        lng: Number(document.getElementById('place-lng').value) || -122.33,
+        status: '가고 싶은 곳'
+      });
+      saveState();
+      closeModal('place-modal');
+      renderPlaces();
+      renderMapMarkers();
+      showToast('새 여행지가 지도에 추가되었습니다!');
+    }
+
+    function renderCourse() {
+      const el = document.getElementById('course-container');
+      el.innerHTML = state.course.map(c => `
+        <div class="flex gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-[11px] font-bold text-indigo-600 w-11 shrink-0 pt-0.5">${escapeHtml(c.time)}</div>
+          <div>
+            <div class="font-bold text-xs text-slate-900">${escapeHtml(c.spot)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(c.desc)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function generateAICourse() {
+      const btn = document.getElementById('btn-ai-course');
+      btn.disabled = true;
+      btn.innerHTML = '생성중...';
+      const names = state.places.map(p => p.name).join(', ');
+      try {
+        const prompt = `Create a realistic 1-day Seattle/Kirkland itinerary in Korean using some of these places: ${names}. Starting from Northwest University. Return ONLY JSON array of 5 objects with keys: time (e.g. "10:00"), spot (string), desc (short transit/tip in Korean).`;
+        const text = await callGeminiAPI([{ text: prompt }], true);
+        const arr = JSON.parse(text);
+        if (Array.isArray(arr) && arr.length > 0) {
+          state.course = arr;
+          saveState();
+          renderCourse();
+          showToast('AI 하루 코스가 생성되었습니다!');
+        }
+      } catch (e) {
+        showToast('기본 추천 코스로 유지됩니다.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="wand-2" class="w-3 h-3"></i> AI 추천';
+        lucide.createIcons();
+      }
+    }
+
+    function renderBookings() {
+      const el = document.getElementById('bookings-list');
+      el.innerHTML = state.bookings.map(b => `
+        <div class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/40">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${b.done ? 'checked' : ''} onchange="toggleBooking('${escapeHtml(b.id)}')" class="w-4 h-4 accent-indigo-600 rounded" />
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md">${escapeHtml(b.type)}</span>
+                <span class="font-bold text-sm ${b.done ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(b.title)}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(b.date)} ${b.code ? `· 예약번호: ${escapeHtml(b.code)}` : ''}</p>
+            </div>
+          </div>
+          <button onclick="deleteBooking('${escapeHtml(b.id)}')" class="text-slate-300 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function toggleBooking(id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (b) { b.done = !b.done; saveState(); renderBookings(); }
+    }
+    function deleteBooking(id) {
+      state.bookings = state.bookings.filter(x => x.id !== id);
+      saveState(); renderBookings();
+    }
+    function openAddBookingModal() { openModal('booking-modal'); }
+    function saveBooking(e) {
+      e.preventDefault();
+      state.bookings.push({
+        id: 'b_' + Date.now(),
+        type: document.getElementById('bk-type').value,
+        title: document.getElementById('bk-title').value.trim(),
+        date: document.getElementById('bk-date').value.trim(),
+        code: document.getElementById('bk-code').value.trim(),
+        done: false
+      });
+      saveState(); closeModal('booking-modal'); renderBookings();
+      showToast('예약이 추가되었습니다.');
+    }
+
+    // ==================== TRANSLATOR MODULE ====================
+    const QUICK_PHRASES = [
+      { cat: '식당/주문', ko: '이 메뉴에 땅콩이나 견과류가 들어가나요?', en: 'Does this dish contain any peanuts or tree nuts?' },
+      { cat: '기숙사/수리', ko: '방 히터가 잘 안 켜지는데 확인 부탁드려도 될까요?', en: "Hi, the heater in my room doesn't seem to be turning on. Could someone take a look?" },
+      { cat: '수업/교수님', ko: '오피스 아워에 찾아가서 과제 질문 드려도 될까요?', en: 'May I stop by your office hours to ask a quick question about the assignment?' },
+      { cat: '은행/계좌', ko: '교환학생인데 체크계좌 개설하고 싶어요.', en: "I'm an exchange student and I'd like to open a checking account." },
+      { cat: '쇼핑/반품', ko: '영수증이 있는데 이거 교환이나 환불 가능한가요?', en: 'I have the receipt. Is it possible to exchange or return this?' },
+      { cat: '일상/친구', ko: '이번 주말에 시애틀 시내 같이 놀러 갈래?', en: 'Hey, want to hang out in downtown Seattle this weekend?' }
+    ];
+
+    function renderQuickPhrases() {
+      document.getElementById('quick-phrases').innerHTML = QUICK_PHRASES.map(p => `
+        <div onclick="useQuickPhrase('${p.ko.replace(/'/g, "\\'")}')" class="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50 hover:bg-indigo-50/50 cursor-pointer transition">
+          <span class="text-[10px] font-bold text-indigo-600">${p.cat}</span>
+          <p class="text-xs font-bold text-slate-900 mt-1">${p.ko}</p>
+          <p class="text-[11px] text-slate-500 mt-1">${p.en}</p>
+        </div>
+      `).join('');
+    }
+
+    function useQuickPhrase(text) {
+      setTranslateDir('ko-en');
+      document.getElementById('trans-input').value = text;
+      runTranslation();
+    }
+
+    function setTranslateDir(dir) {
+      translateDir = dir;
+      document.getElementById('dir-ko-en').className = dir === 'ko-en' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition';
+      document.getElementById('dir-en-ko').className = dir === 'en-ko' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition';
+      document.getElementById('trans-src-label').textContent = dir === 'ko-en' ? '한국어 입력' : 'English Input';
+      document.getElementById('trans-dst-label').textContent = dir === 'ko-en' ? 'English 결과' : '한국어 결과';
+    }
+
+    function setTranslateTone(tone) {
+      translateTone = tone;
+      document.querySelectorAll('.tone-btn').forEach(btn => {
+        const active = btn.dataset.tone === tone;
+        btn.className = `tone-btn px-2.5 py-1 rounded-lg text-xs ${active ? 'font-bold bg-indigo-600 text-white' : 'font-semibold bg-slate-100 text-slate-600'}`;
+      });
+    }
+
+    async function runTranslation() {
+      const input = document.getElementById('trans-input').value.trim();
+      if (!input) return;
+      const out = document.getElementById('trans-output');
+      out.textContent = '번역 중...';
+      const targetLang = translateDir === 'ko-en' ? 'natural American English' : 'natural Korean';
+      try {
+        const prompt = `Translate the following text into ${targetLang} with a "${translateTone}" tone suitable for a Korean exchange student in Seattle, USA. Return only the translated sentence.\n\nText: ${input}`;
+        const result = await callGeminiAPI([{ text: prompt }]);
+        out.textContent = result.trim();
+      } catch (e) {
+        out.textContent = '네트워크 상태나 API 연결을 확인해주세요.';
+      }
+    }
+
+    function copyTranslation() {
+      const text = document.getElementById('trans-output').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('번역 결과가 복사되었습니다.');
+    }
+
+    function speakTranslation() {
+      const text = document.getElementById('trans-output').textContent;
+      if (!('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = translateDir === 'ko-en' ? 'en-US' : 'ko-KR';
+      speechSynthesis.speak(u);
+    }
+
+    // ==================== TODO MODULE ====================
+    function switchTodoView(view) {
+      todoView = view;
+      ['all', 'today', 'category'].forEach(v => {
+        document.getElementById(`todoview-${v}`).className = v === view
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition';
+      });
+      renderTodos();
+    }
+
+    function renderTodoItem(t) {
+      const pColor = t.priority === '높음' ? 'bg-rose-50 text-rose-600' : t.priority === '보통' ? 'bg-amber-50 text-amber-600' : 'bg-slate-100 text-slate-500';
+      return `
+        <div class="flex items-center justify-between p-3.5 bg-white rounded-xl border border-slate-200/80 hover:border-indigo-200 transition">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodo('${escapeHtml(t.id)}')" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
+            <div>
+              <p class="text-sm font-semibold ${t.done ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(t.title)}</p>
+              <div class="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400">
+                <span class="font-medium text-indigo-600">${escapeHtml(t.category)}</span>
+                ${t.due ? `<span>· ${escapeHtml(t.due)}</span>` : ''}
+                ${t.today ? `<span class="text-emerald-600 font-bold">· 오늘</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${pColor}">${escapeHtml(t.priority)}</span>
+            <button onclick="deleteTodo('${escapeHtml(t.id)}')" class="text-slate-300 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTodos() {
+      const container = document.getElementById('todo-content');
+      if (todoView === 'all') {
+        container.innerHTML = `<div class="space-y-2.5">${state.todos.map(renderTodoItem).join('')}</div>`;
+      } else if (todoView === 'today') {
+        const todayList = state.todos.filter(t => t.today);
+        container.innerHTML = todayList.length
+          ? `<div class="space-y-2.5">${todayList.map(renderTodoItem).join('')}</div>`
+          : `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-400">오늘 해야할 일이 없습니다.</div>`;
+      } else {
+        const cats = ['출국/비자/서류', '학업/수강신청', '기숙사/생활', '금융/통신', '여행/버킷리스트'];
+        container.innerHTML = cats.map(cat => {
+          const items = state.todos.filter(t => t.category === cat);
+          const done = items.filter(t => t.done).length;
+          const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+          return `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm text-slate-900">${cat}</h3>
+                <span class="text-xs font-bold text-indigo-600">${done}/${items.length} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-600 rounded-full transition-all" style="width:${pct}%"></div>
+              </div>
+              <div class="space-y-2">${items.map(renderTodoItem).join('')}</div>
+            </div>
+          `;
+        }).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function toggleTodo(id) {
+      const t = state.todos.find(x => x.id === id);
+      if (t) { t.done = !t.done; saveState(); renderTodos(); }
+    }
+    function deleteTodo(id) {
+      state.todos = state.todos.filter(x => x.id !== id);
+      saveState(); renderTodos();
+    }
+    function openAddTodoModal() { openModal('todo-modal'); }
+    function saveTodo(e) {
+      e.preventDefault();
+      state.todos.push({
+        id: 't_' + Date.now(),
+        title: document.getElementById('td-title').value.trim(),
+        category: document.getElementById('td-category').value,
+        due: document.getElementById('td-due').value,
+        priority: document.getElementById('td-priority').value,
+        today: document.getElementById('td-today').checked,
+        done: false
+      });
+      saveState(); closeModal('todo-modal'); renderTodos();
+      showToast('할 일이 추가되었습니다.');
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('budget');
+      updateSecurityUI();
+      renderAllViews();
+      if (secConfig.pinHash) {
+        lockAppNow();
+      }
+      ['click', 'keydown', 'touchstart'].forEach(evt => {
+        document.addEventListener(evt, resetAutoLockTimer, { passive: true });
+      });
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

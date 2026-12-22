@@ -1,0 +1,18 @@
+{
+  "name": "교환학생 올인원 (NU 2027)",
+  "short_name": "교환학생앱",
+  "description": "예산관리, 여행/지도, 영어 번역기, 할 일 관리 올인원 웹 앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
